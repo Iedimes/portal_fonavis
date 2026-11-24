@@ -2,6 +2,41 @@
 
 @section('title', 'FONAVIS')
 
+@section('css')
+    <style>
+        .project-detail-tabs {
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            overflow-y: hidden;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .project-detail-tabs .nav-item,
+        .project-detail-tabs .nav-link {
+            flex: 0 0 auto;
+            white-space: nowrap;
+        }
+
+        @media (max-width: 767.98px) {
+            .project-detail-tab-body {
+                padding: .75rem;
+            }
+
+            .project-documents-table {
+                min-width: 680px;
+            }
+
+            .project-applicants-table {
+                min-width: 600px;
+            }
+
+            .project-history-table {
+                min-width: 620px;
+            }
+        }
+    </style>
+@stop
+
 
 @section('content')
     <br>
@@ -126,7 +161,7 @@
 
         <div class="card card-primary card-tabs">
             <div class="card-header p-0 pt-1">
-                <ul class="nav nav-tabs" id="custom-tabs-one-tab" role="tablist">
+                <ul class="nav nav-tabs project-detail-tabs" id="custom-tabs-one-tab" role="tablist">
                     <li class="nav-item">
                         <a class="nav-link active" id="custom-tabs-one-home-tab" data-toggle="pill"
                             href="#custom-tabs-one-home" role="tab" aria-controls="custom-tabs-one-home"
@@ -155,13 +190,13 @@
             </div>
 
 
-            <div class="card-body">
+            <div class="card-body project-detail-tab-body">
                 <div class="tab-content" id="custom-tabs-one-tabContent">
                     <div class="tab-pane fade active show" id="custom-tabs-one-home" role="tabpanel"
                         aria-labelledby="custom-tabs-one-home-tab">
                         <div class="row">
                             <div class="col-12 table-responsive">
-                                <table class="table table-striped">
+                                <table class="table table-striped project-documents-table">
                                     <thead>
                                         <tr>
                                             <th>#</th>
@@ -343,7 +378,7 @@
                         aria-labelledby="custom-tabs-two-home-tab">
                         <div class="row">
                             <div class="col-12 table-responsive">
-                                <table class="table table-striped">
+                                <table class="table table-striped project-documents-table">
                                     <thead>
                                         <tr>
                                             <th>#</th>
@@ -443,7 +478,7 @@
                     @endif
 
                     <div class="tab-pane fade" id="custom-tabs-one-applicant" role="tabpanel"
-                        aria-labelledby="custom-tabs-one-profile-tab">
+                        aria-labelledby="custom-tabs-one-applicant-tab">
                         <a href="{{ url('projects/' . $project->id . '/postulantes') }}">
 
                             @if ($project->getEstado && $project->getEstado->getStage && $project->getEstado->getStage->id != 22)
@@ -465,7 +500,8 @@
                         </a>
                         <br>
                         <br>
-                        <table class="table table-striped">
+                        <div class="table-responsive">
+                        <table class="table table-striped project-applicants-table">
                             <thead>
                                 <th>#</th>
                                 <th>Nombre</th>
@@ -498,12 +534,14 @@
                                 @endif
                             </tbody>
                         </table>
+                        </div>
 
                     </div>
                     <div class="tab-pane fade" id="custom-tabs-one-profile" role="tabpanel"
                         aria-labelledby="custom-tabs-one-profile-tab">
 
-                        <table class="table table-striped">
+                        <div class="table-responsive">
+                        <table class="table table-striped project-history-table">
                             <thead>
                                 <th>Estado</th>
                                 <th>Fecha</th>
@@ -522,6 +560,7 @@
 
                             </tbody>
                         </table>
+                        </div>
 
                     </div>
 
