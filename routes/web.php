@@ -320,7 +320,7 @@ Route::middleware(['auth:' . config('admin-auth.defaults.guard'), 'admin'])->gro
 
             // Documentos View/Download Routes
             Route::get('/{project}/legajo/view/{document_id}/{file_name}', 'ProjectsController@viewFileDoc')->name('viewFileDoc')->where('file_name', '(.*)');
-            Route::get('/{project}/download/{document_id}/{file_name}', 'ProjectsController@downloadFile')->name('downloadFileDoc')->where('file_name', '(.*)');
+            Route::get('/{project}/download/{document_id}/{file_name}', 'ProjectsController@downloadFile')->name('downloadFileDoc2')->where('file_name', '(.*)');
         });
     });
 });
