@@ -213,7 +213,7 @@ class ProjectStatusController extends Controller
                         'proyecto' => $projecto->name,
                         'id' => $projecto->id,
                         'sat' => $sat,
-                        'satnombre' => $satnombre
+                        'satnombre' => $satnombre ? $satnombre->NucNomSat : ''
                     ],
                     function ($message) use ($userEmails, $subject) {
                         $message->to($userEmails);
