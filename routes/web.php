@@ -658,6 +658,8 @@ Route::middleware(['auth:' . config('admin-auth.defaults.guard'), 'admin'])->gro
     Route::prefix('admin')->namespace('App\Http\Controllers\Admin')->group(static function () {
         Route::get('/consulta-subsidios', 'SubsidioConsultaController@index')->name('admin.subsidios.index');
         Route::get('/consulta-subsidios/{project}', 'SubsidioConsultaController@show')->name('admin.subsidios.show')->whereNumber('project');
+        Route::post('/dgti/switch-dependency', 'DgtiDependencySwitchController@switch')->name('admin.dgti.switch-dependency');
+        Route::post('/dgti/reset-dependency', 'DgtiDependencySwitchController@reset')->name('admin.dgti.reset-dependency');
     });
 });
 Route::middleware(['auth:' . config('admin-auth.defaults.guard'), 'admin'])->group(static function () {
