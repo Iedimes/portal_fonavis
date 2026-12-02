@@ -38,9 +38,6 @@
                         {{ trans('admin.project-old.title') }}</a></li>
                 <li class="nav-item"><a class="nav-link" href="{{ url('admin/dependencies') }}"><i class="fa fa-home"
                             aria-hidden="true"></i> {{ trans('admin.dependency.title') }}</a></li>
-                <li class="nav-item"><a class="nav-link" href="{{ url('admin/admin-users-dependencies') }}"><i
-                            class="fa fa-area-chart" aria-hidden="true"></i>
-                        {{ trans('admin.admin-users-dependency.title') }}</a></li>
                 {{-- <li class="nav-item"><a class="nav-link" href="{{ url('admin/projects/legajo-masivo/create') }}"><i
                             class="fa fa-building"></i> {{ trans('LEGAJOS-MASIVO') }}</a></li> --}}
                 {{-- <li class="nav-item"><a class="nav-link" href="{{ url('admin/media') }}"><i class="nav-icon icon-flag"></i> {{ trans('admin.medium.title') }}</a></li>
@@ -58,7 +55,7 @@
                     Auth::user()->rol_app->dependency_id == 5)
                 <li class="nav-item"><a class="nav-link" href="{{ url('admin/projects') }}"><i
                             class="fa fa-building"></i> {{ trans('admin.project.title') }}</a></li>
-                @if (optional(Auth::user()->rol_app)->dependency_id == 3)
+                @if (optional(Auth::user()->rol_app)->dependency_id == 3 && config('app.dgso_planilla_calificacion_enabled'))
                     <li class="nav-item"><a class="nav-link" href="{{ url('admin/projects/finalizados-dgso') }}"><i
                                 class="fa fa-unlock"></i> RE-HABILITAR PROYECTOS</a></li>
                 @endif

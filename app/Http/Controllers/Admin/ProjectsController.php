@@ -698,6 +698,7 @@ class ProjectsController extends Controller
 
     public function finalizadosDGSO(Request $request)
     {
+        abort_unless(config('app.dgso_planilla_calificacion_enabled'), 403, 'La planilla de calificación está deshabilitada.');
         $user = Auth::user();
         $dependencyId = optional($user->rol_app)->dependency_id;
 
@@ -723,6 +724,7 @@ class ProjectsController extends Controller
 
     public function rehabilitarDGSO(Project $project)
     {
+        abort_unless(config('app.dgso_planilla_calificacion_enabled'), 403, 'La planilla de calificación está deshabilitada.');
         $user = Auth::user();
         $dependencyId = optional($user->rol_app)->dependency_id;
 
@@ -739,6 +741,7 @@ class ProjectsController extends Controller
 
     public function rehabilitarMasivoDGSO(Request $request)
     {
+        abort_unless(config('app.dgso_planilla_calificacion_enabled'), 403, 'La planilla de calificación está deshabilitada.');
         $user = Auth::user();
         $dependencyId = optional($user->rol_app)->dependency_id;
 
