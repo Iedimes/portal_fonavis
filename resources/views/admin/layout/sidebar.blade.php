@@ -80,6 +80,8 @@
                 <li class="nav-item"><a class="nav-link" href="{{ url('admin/project-olds') }}"><i
                             class="fa fa-check-square-o" aria-hidden="true"></i>
                         {{ trans('admin.project-old.title') }}</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url('admin/consulta-subsidios') }}"><i
+                            class="fa fa-id-card-o"></i> CONSULTA SUBSIDIOS</a></li>
                 <li class="nav-item"><a class="nav-link" href="{{ url('admin/projects/legajo-masivo/create') }}"><i
                             class="fa fa-clone"></i> {{ trans('LEGAJOS-MASIVO') }}</a></li>
                 <li class="nav-item"><a class="nav-link" href="{{ url('admin/reportes/create') }}"><i
