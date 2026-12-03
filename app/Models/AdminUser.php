@@ -242,7 +242,7 @@ class AdminUser extends Authenticatable implements CanActivateContract, HasMedia
      * @param Media|null $media
      * @throws InvalidManipulation
      */
-    public function registerMediaConversions(Media $media = null): void
+    public function registerMediaConversions(?Media $media = null): void
     {
         $this->autoRegisterThumb200();
 

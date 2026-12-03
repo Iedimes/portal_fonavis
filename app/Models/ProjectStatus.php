@@ -54,7 +54,7 @@ class ProjectStatus extends Model implements HasMedia, AuditableContract
             ->maxNumberOfFiles(5);
     }
 
-    public function registerMediaConversions(Media $media = null): void
+    public function registerMediaConversions(?Media $media = null): void
     {
         /*$this->addMediaConversion('detail_hd')
             ->width(1920)

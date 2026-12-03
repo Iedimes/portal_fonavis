@@ -41,6 +41,15 @@ $app->singleton(
     App\Exceptions\Handler::class
 );
 
+if (PHP_VERSION_ID >= 80400) {
+    $app->afterBootstrapping(
+        Illuminate\Foundation\Bootstrap\HandleExceptions::class,
+        function () {
+            error_reporting(E_ALL & ~E_DEPRECATED & ~E_USER_DEPRECATED);
+        }
+    );
+}
+
 /*
 |--------------------------------------------------------------------------
 | Return The Application
