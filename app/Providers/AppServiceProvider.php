@@ -13,7 +13,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register()
     {
-        //
+        $this->app->bind(
+            \Brackets\Media\Http\Controllers\FileUploadController::class,
+            \App\Http\Controllers\Admin\MediaFileUploadController::class
+        );
     }
 
     /**
