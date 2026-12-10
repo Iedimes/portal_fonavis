@@ -30,4 +30,15 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    'sii' => [
+        'enabled' => filter_var(env('SII_ENABLED', true), FILTER_VALIDATE_BOOLEAN),
+        'base_url' => env('SII_BASE_URL', 'https://sii.paraguay.gov.py'),
+        'username' => env('SII_USERNAME', 'muvhConsulta'),
+        'password' => env('SII_PASSWORD', '*Sipp*2025**'),
+        'connect_timeout' => (float) env('SII_CONNECT_TIMEOUT', 3),
+        'timeout' => (float) env('SII_TIMEOUT', 5),
+        'token_ttl_seconds' => (int) env('SII_TOKEN_TTL_SECONDS', 600),
+        'circuit_breaker_seconds' => (int) env('SII_CIRCUIT_BREAKER_SECONDS', 0),
+    ],
+
 ];
