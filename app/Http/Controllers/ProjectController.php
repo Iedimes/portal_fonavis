@@ -1114,15 +1114,13 @@ public function showTecnico($id)
     {
         // Validación
         $this->validate($request, [
-            'archivos' => 'required|array|max:30720',
-
-
-            'archivos.*' => 'file'
+            'archivos' => 'required|array',
+            'archivos.*' => 'required|file|max:30720'
         ], [
             'archivos.required' => 'Debe seleccionar al menos un archivo.',
             'archivos.array' => 'Los archivos deben ser proporcionados en formato de array.',
             'archivos.*.file' => 'Uno o más archivos no son válidos.',
-            'archivos.*.max' => 'El archivo supera el tamaño definido.'
+            'archivos.*.max' => 'El archivo supera el tamaño máximo permitido de 30 MB.'
         ]);
 
         // Obtener ids
