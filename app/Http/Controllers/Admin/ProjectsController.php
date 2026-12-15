@@ -86,7 +86,7 @@ class ProjectsController extends Controller
             ],
             3 => [
                 'active'  => [8],
-                'visible' => [8, 9, 10],
+                'visible' => [],
             ],
             4 => [
                 'active'  => [11, 12],
@@ -106,8 +106,8 @@ class ProjectsController extends Controller
             ['id', 'name', 'phone', 'sat_id', 'state_id', 'city_id', 'modalidad_id', 'leader_name', 'localidad', 'calificacion_finalizada', 'shd_migrated'],
             ['id', 'name', 'sat_id', 'city_id', 'modalidad_id', 'leader_name', 'localidad'],
             function ($query) use ($roleConfig, $usuarioRol) {
-                // Filtro para dependencias (DGFO [1] y DGTI [7] ven todos los proyectos)
-                if (!in_array($usuarioRol, [1, 7]) && $roleConfig && !empty($roleConfig['visible'])) {
+                // Filtro para dependencias (DGFO [1], DGSO [3] y DGTI [7] ven todos los proyectos)
+                if (!in_array($usuarioRol, [1, 3, 7]) && $roleConfig && !empty($roleConfig['visible'])) {
                     $visibleList = implode(',', array_map('intval', $roleConfig['visible']));
                     $query->whereIn('id', function ($q) use ($visibleList) {
                         $q->select('project_id')
@@ -1060,6 +1060,11 @@ class ProjectsController extends Controller
         // DGFO no puede actuar sobre el estado OBSERVADO DGJN
         if ($dependencia == 1 && $estado == 4) {
             abort(403, 'DGFO no tiene autorización para actuar sobre proyectos en estado OBSERVADO DGJN.');
+        }
+
+        // DGSO solo puede cambiar de estado en proyectos en estado GRUPO FAMILIAR ENVIADO (8)
+        if ($dependencia == 3 && $estado != 8) {
+            abort(403, 'DGSO solo tiene autorización para cambiar el estado de proyectos en estado GRUPO FAMILIAR ENVIADO.');
         }
 
         if (config('app.dgso_planilla_calificacion_enabled') && $estado == 8 && (!$project->calificacion_finalizada || !$project->shd_migrated)) {

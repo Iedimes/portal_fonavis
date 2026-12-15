@@ -148,6 +148,7 @@ class ProjectStatusController extends Controller
         $sanitized = $request->getSanitized();
         $sanitized['stage_id'] = $request->getStageId();
         $dependencia = $sanitized['dependencia'];
+        $userDependency = optional(Auth::user()->rol_app)->dependency_id;
 
         // Obtener el último estado del proyecto
         $ultimoEstado = ProjectStatus::where('project_id', $request->project_id)
@@ -169,6 +170,15 @@ class ProjectStatusController extends Controller
                 'success' => false,
                 'redirect' => route('adminprojectsindex'),
                 'message' => 'DGFO no tiene autorización para actuar sobre proyectos en estado OBSERVADO DGJN.'
+            ], 403);
+        }
+
+        // DGSO solo puede cambiar de estado proyectos en estado GRUPO FAMILIAR ENVIADO (8)
+        if (($userDependency == 3 || $dependencia == 3) && (!$ultimoEstado || $ultimoEstado->stage_id != 8)) {
+            return response()->json([
+                'success' => false,
+                'redirect' => route('adminprojectsindex'),
+                'message' => 'DGSO solo tiene autorización para cambiar el estado de proyectos en estado GRUPO FAMILIAR ENVIADO.'
             ], 403);
         }
 
