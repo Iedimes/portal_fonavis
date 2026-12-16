@@ -28,6 +28,7 @@ class IndexProject extends FormRequest
             'orderBy' => 'in:id,name,phone,sat_id,state_id,city_id,modalidad_id,leader_name,localidad,land_id,typology_id,action,expsocial,exptecnico|nullable',
             'orderDirection' => 'in:asc,desc|nullable',
             'search' => 'string|nullable',
+            'stage_id' => 'string|nullable',
             'page' => 'integer|nullable',
             'per_page' => 'integer|nullable',
 

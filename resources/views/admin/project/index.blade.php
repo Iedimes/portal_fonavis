@@ -17,8 +17,8 @@
                     <div class="card-body" v-cloak>
                         <div class="card-block">
                             <form @submit.prevent="">
-                                <div class="row justify-content-md-between">
-                                    <div class="col col-lg-7 col-xl-5 form-group">
+                                <div class="row justify-content-md-between align-items-center">
+                                    <div class="col-md-6 col-lg-5 col-xl-4 form-group">
                                         <div class="input-group">
                                             <input class="form-control"
                                                 placeholder="{{ trans('brackets/admin-ui::admin.placeholder.search') }}"
@@ -28,6 +28,28 @@
                                                     @click="filter('search', search)"><i class="fa fa-search"></i>&nbsp;
                                                     {{ trans('brackets/admin-ui::admin.btn.search') }}</button>
                                             </span>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 col-lg-4 col-xl-4 form-group">
+                                        <div class="input-group">
+                                            <div class="input-group-prepend">
+                                                <span class="input-group-text"><i class="fa fa-filter"></i>&nbsp;Estado</span>
+                                            </div>
+                                            <select class="form-control"
+                                                @change="filter('stage_id', $event.target.value)">
+                                                <option value="">Todos los estados</option>
+                                                @if ($canFilterPendiente)
+                                                    <option value="pendiente" {{ $selectedStage === 'pendiente' ? 'selected' : '' }}>
+                                                        PENDIENTE
+                                                    </option>
+                                                @endif
+                                                @foreach ($stagesFilter as $stage)
+                                                    <option value="{{ $stage->id }}"
+                                                        {{ (string) $selectedStage === (string) $stage->id ? 'selected' : '' }}>
+                                                        {{ $stage->name }}
+                                                    </option>
+                                                @endforeach
+                                            </select>
                                         </div>
                                     </div>
                                     <div class="col-sm-auto form-group ">
@@ -251,6 +273,13 @@
                                                     class="btn"
                                                     style="background-color: rgb(13, 128, 173); color: white;">
                                                     DEVOLUCION SAT
+                                                </button>
+
+                                                <button type="button"
+                                                    v-else-if="!item.get_estado || !item.get_estado.stage_id"
+                                                    class="btn"
+                                                    style="background-color: #5c6670; color: #ffffff; border: 2px dashed #2f363d; font-weight: 700; cursor: default;">
+                                                    <i class="fa fa-clock-o mr-1"></i> PENDIENTE
                                                 </button>
                                             </span>
                                         </td>

@@ -99,21 +99,41 @@ class ProjectsController extends Controller
         ];
 
         $roleConfig = $stagesConfigByRole[$usuarioRol] ?? null;
+        $hasRestrictedVisibility = !in_array($usuarioRol, [1, 3, 7]) && $roleConfig && !empty($roleConfig['visible']);
+        $stageFilter = $request->input('stage_id');
 
         // Procesar listado de proyectos
         $data = $listing->processRequestAndGet(
             $request,
             ['id', 'name', 'phone', 'sat_id', 'state_id', 'city_id', 'modalidad_id', 'leader_name', 'localidad', 'calificacion_finalizada', 'shd_migrated'],
             ['id', 'name', 'sat_id', 'city_id', 'modalidad_id', 'leader_name', 'localidad'],
-            function ($query) use ($roleConfig, $usuarioRol) {
+            function ($query) use ($roleConfig, $hasRestrictedVisibility, $stageFilter) {
                 // Filtro para dependencias (DGFO [1], DGSO [3] y DGTI [7] ven todos los proyectos)
-                if (!in_array($usuarioRol, [1, 3, 7]) && $roleConfig && !empty($roleConfig['visible'])) {
+                if ($hasRestrictedVisibility) {
                     $visibleList = implode(',', array_map('intval', $roleConfig['visible']));
                     $query->whereIn('id', function ($q) use ($visibleList) {
                         $q->select('project_id')
                             ->from('project_status as ps1')
                             ->whereRaw('ps1.id = (select max(id) from project_status as ps2 where ps2.project_id = ps1.project_id)')
                             ->whereRaw("ps1.stage_id IN ($visibleList)");
+                    });
+                }
+
+                // Filtro opcional por estado seleccionado en la vista
+                if ($stageFilter === 'pendiente') {
+                    $query->whereNotExists(function ($q) {
+                        $q->select(DB::raw(1))
+                            ->from('project_status as ps')
+                            ->whereColumn('ps.project_id', 'projects.id')
+                            ->whereNotNull('ps.stage_id');
+                    });
+                } elseif ($stageFilter !== null && $stageFilter !== '' && ctype_digit((string) $stageFilter)) {
+                    $stageId = (int) $stageFilter;
+                    $query->whereIn('projects.id', function ($q) use ($stageId) {
+                        $q->select('ps1.project_id')
+                            ->from('project_status as ps1')
+                            ->whereRaw('ps1.id = (select max(ps2.id) from project_status as ps2 where ps2.project_id = ps1.project_id)')
+                            ->where('ps1.stage_id', $stageId);
                     });
                 }
 
@@ -158,8 +178,25 @@ class ProjectsController extends Controller
             return ['data' => $data];
         }
 
-        // Retornar la vista con los datos (sin filtro en el backend)
-        return view('admin.project.index', ['data' => $data, 'usuarioRol' => $usuarioRol, 'dependencia' => $dependencia]);
+        // Estados disponibles para el selector de filtro según visibilidad de la dependencia
+        $stagesFilter = $hasRestrictedVisibility
+            ? Stage::whereIn('id', $roleConfig['visible'])->orderBy('id')->get()
+            : Stage::orderBy('id')->get();
+
+        $stagesFilter->transform(function ($stage) {
+            $stage->name = $this->fixUtf8($stage->name);
+            return $stage;
+        });
+
+        // Retornar la vista con los datos
+        return view('admin.project.index', [
+            'data' => $data,
+            'usuarioRol' => $usuarioRol,
+            'dependencia' => $dependencia,
+            'stagesFilter' => $stagesFilter,
+            'canFilterPendiente' => !$hasRestrictedVisibility,
+            'selectedStage' => $stageFilter,
+        ]);
     }
 
     /**
