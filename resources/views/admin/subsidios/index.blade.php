@@ -19,7 +19,7 @@
                         {{-- Buscador de proyectos --}}
                         <form method="GET" action="{{ route('admin.subsidios.index') }}" class="mb-3">
                             <div class="row justify-content-between align-items-center">
-                                <div class="col-md-8 form-group mb-2 mb-md-0">
+                                <div class="col-md-5 form-group mb-2 mb-md-0">
                                     <div class="input-group">
                                         <input type="text" name="search" class="form-control"
                                             placeholder="Buscar por código, nombre de proyecto, SAT, líder o localidad..."
@@ -28,12 +28,31 @@
                                             <button type="submit" class="btn btn-primary">
                                                 <i class="fa fa-search"></i>&nbsp; BUSCAR
                                             </button>
-                                            @if ($search !== '')
-                                                <a href="{{ route('admin.subsidios.index') }}" class="btn btn-secondary" title="Limpiar búsqueda">
+                                            @if ($search !== '' || $stageId !== '')
+                                                <a href="{{ route('admin.subsidios.index') }}" class="btn btn-secondary" title="Limpiar filtros">
                                                     <i class="fa fa-times"></i>
                                                 </a>
                                             @endif
                                         </span>
+                                    </div>
+                                </div>
+                                <div class="col-md-4 form-group mb-2 mb-md-0">
+                                    <div class="input-group">
+                                        <div class="input-group-prepend">
+                                            <span class="input-group-text"><i class="fa fa-filter"></i>&nbsp;Estado</span>
+                                        </div>
+                                        <select id="stage_id" name="stage_id" class="form-control" onchange="this.form.submit()">
+                                            <option value="">Todos los estados</option>
+                                            <option value="pendiente" {{ $stageId === 'pendiente' ? 'selected' : '' }}>
+                                                PENDIENTE
+                                            </option>
+                                            @foreach ($stagesFilter as $stage)
+                                                <option value="{{ $stage->id }}"
+                                                    {{ (string) $stageId === (string) $stage->id ? 'selected' : '' }}>
+                                                    {{ $stage->name }}
+                                                </option>
+                                            @endforeach
+                                        </select>
                                     </div>
                                 </div>
                                 <div class="col-md-auto form-group mb-0 d-flex align-items-center">
@@ -92,12 +111,16 @@
                                                 {{ $project->getModality ? $project->getModality->name : '-' }}
                                             </td>
                                             <td class="align-middle">
-                                                @if ($project->getEstado && $project->getEstado->getStage)
-                                                    <span class="badge badge-secondary px-2 py-1" style="color: white;">
-                                                        {{ $project->getEstado->getStage->name }}
+                                                @if ($project->getEstado && $project->getEstado->stage_id)
+                                                    <span class="btn btn-sm"
+                                                        style="{{ \App\Http\Controllers\Admin\SubsidioConsultaController::getProjectStageStyle((int) $project->getEstado->stage_id) }} cursor: default; white-space: normal;">
+                                                        {{ $project->getEstado->getStage ? $project->getEstado->getStage->name : 'ESTADO ' . $project->getEstado->stage_id }}
                                                     </span>
                                                 @else
-                                                    <span class="badge badge-light border px-2 py-1">PENDIENTE</span>
+                                                    <span class="btn btn-sm"
+                                                        style="{{ \App\Http\Controllers\Admin\SubsidioConsultaController::getProjectStageStyle(null) }} cursor: default;">
+                                                        <i class="fa fa-clock-o mr-1"></i> PENDIENTE
+                                                    </span>
                                                 @endif
                                             </td>
                                             <td class="align-middle text-center">

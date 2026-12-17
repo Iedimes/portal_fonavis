@@ -34,9 +34,17 @@
                         <div class="col-md-4">
                             <strong>Modalidad:</strong> {{ $project->getModality ? $project->getModality->name : '-' }}<br>
                             <strong>Estado:</strong>
-                            <span class="badge badge-info px-2 py-1" style="color: white;">
-                                {{ $project->getEstado && $project->getEstado->getStage ? $project->getEstado->getStage->name : 'PENDIENTE' }}
-                            </span>
+                            @if ($project->getEstado && $project->getEstado->stage_id)
+                                <span class="badge px-2 py-1"
+                                    style="{{ \App\Http\Controllers\Admin\SubsidioConsultaController::getProjectStageStyle((int) $project->getEstado->stage_id) }}">
+                                    {{ $project->getEstado->getStage ? $project->getEstado->getStage->name : 'ESTADO ' . $project->getEstado->stage_id }}
+                                </span>
+                            @else
+                                <span class="badge px-2 py-1"
+                                    style="{{ \App\Http\Controllers\Admin\SubsidioConsultaController::getProjectStageStyle(null) }}">
+                                    <i class="fa fa-clock-o mr-1"></i> PENDIENTE
+                                </span>
+                            @endif
                         </div>
                     </div>
                 </div>

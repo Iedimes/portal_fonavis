@@ -7,6 +7,8 @@ use App\Models\Project;
 use App\Models\ProjectHasPostulantes;
 use App\Models\Sat;
 use App\Models\SHMCER;
+use App\Models\Stage;
+use App\Traits\CleansUtf8Encoding;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -119,11 +121,49 @@ class SubsidioConsultaController extends Controller
     }
 
     /**
+     * Estilos de colores por etapa de proyecto (consistentes con /admin/projects).
+     */
+    public static function getProjectStageStyle(?int $stageId): string
+    {
+        if ($stageId === null) {
+            return 'background-color: #5c6670; color: #ffffff; border: 2px dashed #2f363d; font-weight: 700;';
+        }
+
+        $styles = [
+            1  => 'background-color: green; color: white;',
+            2  => 'background-color: orange; color: white;',
+            3  => 'background-color: rgb(3, 78, 20); color: white;',
+            4  => 'background-color: rgb(169, 197, 7); color: white;',
+            5  => 'background-color: rgb(68, 128, 123); color: white;',
+            6  => 'background-color: red; color: white;',
+            7  => 'background-color: blue; color: white;',
+            8  => 'background-color: purple; color: white;',
+            9  => 'background-color: rgb(9, 170, 170); color: white;',
+            10 => 'background-color: rgb(214, 101, 8); color: white;',
+            11 => 'background-color: rgb(83, 5, 5); color: white;',
+            12 => 'background-color: rgb(5, 65, 83); color: white;',
+            13 => 'background-color: rgb(1, 5, 2); color: white;',
+            14 => 'background-color: rgb(240, 216, 5); color: white;',
+            15 => 'background-color: rgb(250, 15, 15); color: white;',
+            16 => 'background-color: rgb(160, 51, 8); color: white;',
+            17 => 'background-color: rgb(50, 110, 160); color: white;',
+            18 => 'background-color: rgb(241, 25, 25); color: white;',
+            19 => 'background-color: rgb(8, 160, 21); color: white;',
+            20 => 'background-color: rgb(3, 63, 6); color: white;',
+            21 => 'background-color: rgb(199, 132, 9); color: white;',
+            22 => 'background-color: rgb(13, 128, 173); color: white;',
+        ];
+
+        return $styles[$stageId] ?? 'background-color: #6c757d; color: white;';
+    }
+
+    /**
      * Listado y buscador de proyectos para consultar subsidios de sus postulantes.
      */
     public function index(Request $request)
     {
         $search = trim((string) $request->input('search', ''));
+        $stageId = trim((string) $request->input('stage_id', ''));
         $perPage = (int) $request->input('per_page', 15);
         if (!in_array($perPage, [15, 25, 50, 100], true)) {
             $perPage = 15;
@@ -138,6 +178,23 @@ class SubsidioConsultaController extends Controller
                     ->whereColumn('project_has_postulantes.project_id', 'projects.id')
                     ->whereNull('project_has_postulantes.deleted_at');
             }, 'postulantes_count');
+
+        if ($stageId === 'pendiente') {
+            $query->whereNotExists(function ($q) {
+                $q->select(DB::raw(1))
+                    ->from('project_status as ps')
+                    ->whereColumn('ps.project_id', 'projects.id')
+                    ->whereNotNull('ps.stage_id');
+            });
+        } elseif ($stageId !== '' && ctype_digit($stageId)) {
+            $stageIdInt = (int) $stageId;
+            $query->whereIn('projects.id', function ($q) use ($stageIdInt) {
+                $q->select('ps1.project_id')
+                    ->from('project_status as ps1')
+                    ->whereRaw('ps1.id = (select max(ps2.id) from project_status as ps2 where ps2.project_id = ps1.project_id)')
+                    ->where('ps1.stage_id', $stageIdInt);
+            });
+        }
 
         if ($search !== '') {
             $matchingSatIds = [];
@@ -175,7 +232,13 @@ class SubsidioConsultaController extends Controller
 
         $projects = $query->orderBy('projects.id', 'desc')->paginate($perPage);
 
-        return view('admin.subsidios.index', compact('projects', 'search', 'perPage'));
+        $stagesFilter = Stage::orderBy('id')->get();
+        $stagesFilter->transform(function ($stage) {
+            $stage->name = CleansUtf8Encoding::fixUtf8($stage->name);
+            return $stage;
+        });
+
+        return view('admin.subsidios.index', compact('projects', 'search', 'perPage', 'stageId', 'stagesFilter'));
     }
 
     /**
