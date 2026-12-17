@@ -25,7 +25,7 @@
         @forelse ($history as $status)
             <tr>
                 <td>{{ $status->getStage->name ?? 'N/A' }}</td>
-                <td>{{ $status->created_at->format('d/m/Y H:i') }}</td>
+                <td>{{ $status->created_at ? $status->created_at->format('d/m/Y H:i') : 'N/A' }}</td>
                 <td>
                     <strong>{{ $status->display_name ?? $status->nombre_usuario }}</strong>
                     @if(isset($status->tipo_usuario) && $status->tipo_usuario === 'MUVH')

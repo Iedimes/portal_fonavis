@@ -1270,6 +1270,65 @@ class ProjectsController extends Controller
             return $item;
         });
 
+        // Agregar estado inicial PENDIENTE arriba utilizando la fecha de creación en la tabla projects
+        $creatorName = null;
+        $creatorRole = null;
+
+        $creationAudit = \OwenIt\Auditing\Models\Audit::where('auditable_type', Project::class)
+            ->where('auditable_id', $project->id)
+            ->where('event', 'created')
+            ->orderBy('id', 'asc')
+            ->first();
+
+        if ($creationAudit && $creationAudit->user_id) {
+            if ($creationAudit->user_type === \App\Models\AdminUser::class) {
+                $creator = \App\Models\AdminUser::withTrashed()->find($creationAudit->user_id);
+                if ($creator) {
+                    $creatorName = trim($creator->first_name . ' ' . $creator->last_name) ?: $creator->email;
+                    $creatorRole = 'MUVH';
+                }
+            } elseif ($creationAudit->user_type === \App\Models\User::class) {
+                $creator = \App\Models\User::withTrashed()->find($creationAudit->user_id);
+                if ($creator) {
+                    $creatorName = $creator->name ?: $creator->email;
+                    $creatorRole = 'SAT';
+                }
+            }
+        }
+
+        if (!$creatorName) {
+            $satName = $project->getSat ? trim($this->fixUtf8($project->getSat->NucNomSat)) : '';
+            if (!empty($satName)) {
+                $creatorName = $satName;
+                $creatorRole = 'SAT';
+            } else {
+                $satUser = $project->sat_id
+                    ? \App\Models\User::withTrashed()->where('sat_ruc', $project->sat_id)->first()
+                    : null;
+                if ($satUser) {
+                    $creatorName = $satUser->name ?: $satUser->email;
+                    $creatorRole = 'SAT';
+                } else {
+                    $creatorName = 'Sistema';
+                    $creatorRole = 'Sistema';
+                }
+            }
+        }
+
+        $pendienteEntry = (object) [
+            'getStage' => (object) ['name' => 'PENDIENTE'],
+            'created_at' => $project->created_at,
+            'display_name' => $creatorName,
+            'tipo_usuario' => $creatorRole,
+            'nombre_usuario' => $creatorRole && $creatorRole !== 'Sistema'
+                ? $creatorName . ' (' . $creatorRole . ')'
+                : $creatorName,
+            'record' => 'Proyecto creado',
+            'imagen' => collect(),
+        ];
+
+        $history->prepend($pendienteEntry);
+
         $title = "HISTORIAL";
 
         return view('admin.project.historial', compact('title', 'history', 'project'));
